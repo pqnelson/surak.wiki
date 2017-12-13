@@ -4,7 +4,9 @@ Automated theorem provers are built atop certain foundations of mathematics, eit
 
 # LCF Family
 
-The LCF family of automated theorem provers is built atop type theory. 
+The LCF family of automated theorem provers is built atop type theory. In a sense, it is the "Unix" of automated theorem provers: one of the earliest "modern" ones, gave rise to a clan of descendents, etc. Early LCF was implemented in the ML programming language (ML for "metalanguage", which evolved into StandardML and OCaml). A small kernel is a signature of the LCF prover.
+
+Inference rules are functions returning a term of type `thm`. Axioms are ML terms of type `thm`. An axiom schema is an ML function returning a `thm`. 
 
 The LCF prover has a "goal" (a formula which is to be proven), and a "tactic" transforms the goal using already proven statements. In this sense, we keep transforming the goal until we get a tautology or something trivially true. This is what I think is meant by "backwards proof", this iteratively transforming the goal until we're done with the proof.
 
@@ -49,11 +51,17 @@ There are three basic datatypes of HOL: `Term`, `Type`, and `Theorem`. The rules
 - [HOL Zero](http://www.proof-technologies.com/holzero/)
 - [Mosquito](https://bitbucket.org/MosquitoProofAssistant/mosquito/overview)
 
+## Isabelle
+
+Originally conceived as an LCF-style logical framework. (Remember, a "logical framework" is a dependent type theory which can encode a given logical system.) As I understand it, this works by adding a "metalogic" layer (whereas LCF-inspired provers just have an "object language" and a "metalanguage").
+
 ## Coq
 
 Perhaps the most popular theorem prover today, Coq began around 1984 in the style of LCF (so, to carry on the Unix analogy, if HOL is BSD, then Coq is Linux: a "clone" without genetic relation to the original, which has been extended quite beyond the original).
 
 The foundations of Coq, however, is some stronger flavor of [dependent type](https://en.wikipedia.org/wiki/Dependent_type) theory (specifically a predicative version of the [Calculus of Inductive Constructions](https://en.wikipedia.org/wiki/Calculus_of_inductive_constructions)), and works in the tradition of the [Curry-Howard isomorphism](https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence). So the "engine" is _entirely different_ than HOL, very much as Linux is _entirely different_ "under the hood" than BSD.
+
+The type theory is not quite predicative ("objects are not allowed to be defined using quantification over the domain to which the object belongs") but it is intentional ("equality between functions is not just determined by whether the values of the functions coincide").
 
 # Mizar
 
@@ -85,6 +93,10 @@ The foundations for Mizar is strictly set theoretic, but also has "soft types" t
 
 # References
 
+- John Harrison, Josef Urban and Freek Wiedijk,
+  "History of Interactive Theorem Proving".
+  In Jörg Siekmann (ed), _Handbook of the History of Logic, vol. 9: Computational Logic_, Elsevier, pp. 135-214 (2014). 
+  [Eprint](http://www.cl.cam.ac.uk/~jrh13/papers/joerg.html)
 - Wiedijk's preprint on the [Mathematical Vernacular](http://www.cs.ru.nl/~freek/notes/mv.pdf) [pdf]
 - Carnegie Mellon's Course "15-815 Automated Theorem Provers" [Lecture Notes](http://www.cs.cmu.edu/~fp/courses/atp/handouts.html)
 - [Introduction to Automated Theorem Proving with Logtk](http://cedeela.fr/introduction-to-automated-theorem-proving-with-logtk.html)
