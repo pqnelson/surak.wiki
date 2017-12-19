@@ -16,7 +16,7 @@ The LCF prover has a "goal" (a formula which is to be proven), and a "tactic" tr
 
 ## HOL Family
 
-Gordon, who invented the LCF prover, refined the foundations to higher order logic (a.k.a., simple type theory with polymorphic type variables). In some sense, the HOL family is a genetic descendent of the LCF prover (just as BSD is a genetic descendent of Unix).
+Gordon, who invented the LCF prover, refined the foundations to higher order logic (a.k.a., [simple type theory](https://plato.stanford.edu/entries/type-theory-church/) with polymorphic type variables). In some sense, the HOL family is a genetic descendent of the LCF prover (just as BSD is a genetic descendent of Unix).
 
 There are three basic datatypes of HOL: `Term`, `Type`, and `Theorem`. The rules allowed are basically what one would expect from a generic typed lambda calculus with equality.
 
