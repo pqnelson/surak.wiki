@@ -6,13 +6,23 @@ Automated theorem provers are built atop certain foundations of mathematics, eit
 
 The LCF family of automated theorem provers is built atop type theory. In a sense, it is the "Unix" of automated theorem provers: one of the earliest "modern" ones, gave rise to a clan of descendents, etc. Early LCF was implemented in the ML programming language (ML for "metalanguage", which evolved into StandardML and OCaml). A small kernel is a signature of the LCF prover.
 
-Inference rules are functions returning a term of type `thm`. Axioms are ML terms of type `thm`. An axiom schema is an ML function returning a `thm`. 
+The "trusted" kernel is a module consisting of:
 
-The LCF prover has a "goal" (a formula which is to be proven), and a "tactic" transforms the goal using already proven statements. In this sense, we keep transforming the goal until we get a tautology or something trivially true. This is what I think is meant by "backwards proof", this iteratively transforming the goal until we're done with the proof.
+- Inference rules: functions taking several `thm` terms and returning a `thm`.
+- Axioms: ML terms of type `thm`.
+- Axiom schema: functions returning a `thm`.
+
+The kernel is as small as possible (to minimize the possibility of bugs, inconsistency, etc.). From this, we construct a number of "helper functions" (derived inference rules, axiom schemas, etc.) which completes the proof calculus.
+
+The LCF prover begins proving a theorem by constructing a "goal" (a formula which is to be proven), and a "tactic" transforms the goal using already proven statements. In this sense, we keep transforming ("refining") the goal until we get a tautology or something trivially true. This is what I think is meant by "backwards proof", this iteratively transforming the goal until we're done with the proof. (Really, this is what mathematicians do, when trying to prove `p and q`, we need to prove `p` and then we need to prove `q` (or swap the order), which is the ∧-introduction rule in natural deduction "backwards".)
+
+So in short, the LCF paradigm consists of (i) a minimal trusted kernel based on some proof calculus, (ii) a library of derived rules and axioms, (iii) refinement rules to transform goals using the library and kernel.
 
 **References**
 
 - Lawrence Paulson, [Computational Logic: Its Origins and Applications](https://arxiv.org/abs/1712.04375).
+- Jon Sterling's [Implementing Inference Rules in Standard ML](https://github.com/jonsterling/lcf-sequent-calculus-example) for an example of an LCF prover using sequent calculus for its proof theoretic underpinnings.
+- John Harrison's _Handbook of Practical Logic and Automated Reasoning_, chapter 6, for an LCF based on Hilbert systems
 
 ## HOL Family
 
