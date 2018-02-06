@@ -42,6 +42,8 @@ Chapter 3 of [Mizar in a Nutshell](https://jfr.unibo.it/article/viewFile/1980/13
 > 
 > Thanks to that simplification, a skeleton of a proof is considered valid as far as the semantic correlate it generates is the same as that of the statement being proved.
 
+**Note** (On "Semantic Correlate"). Urban and Bancerek note in their paper "Presenting and Explaining Mizar" that "The term “semantic correlate” introduced by Roman Suszko is usually used in the Mizar world for MNF [Mizar Normal Form]." The Mizar normal form is this "canonical" form in question. Urban and Bancerek explain "Formulas are transformed to the Mizar normal form (MNF), which uses only certain logical connectives (∧, ¬, ⊤, and ∀)". (End of note)
+
 The checker takes an inference of the form `α_1, α_2, ..., α_k ⊢ β`, transforms it
 to `α_1, α_2, ..., α_k, ¬β ⊢ ⊥`. Mizar then transforms the premises into disjunctive
 normal form with `n` clauses (each clause being the conjunction of literals), where each literal is atomic or a universal sentence. This amounts to checking each clause entails a contradiction, so `n` inferences are checked (one for each clause).
