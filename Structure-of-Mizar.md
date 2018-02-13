@@ -67,3 +67,4 @@ The checker module appears to be remarkably similar to "merely" a tableaux prove
 For situations involving equality, it is a bit more involved and complicated. Wiedijk summarizes the structure of the checker in greatest detail, as far as I have scoured the internet.
 
 - Freek Wiedijk's [Notes on CHECKER](http://www.cs.ru.nl/F.Wiedijk/mizar/by.pdf)
+- Piotr Rudnicki and Andrzej Trybulec's "Mathematical Knowledge Management in MIZAR" ([pdf](https://www.emis.de/proceedings/MKM2001/rudnicki.pdf), [ps](https://www.emis.de/proceedings/MKM2001/rudnicki.ps)), specifically section 3 discusses what each step of the checker _does_.
