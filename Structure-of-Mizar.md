@@ -55,3 +55,15 @@ normal form with `n` clauses (each clause being the conjunction of literals), wh
 > [13]  A. Naumowicz and C. Bylinski.  "Improving Mizar texts with properties and requirements".   In  A.  Asperti,  editor, MKM-2004,  LNCS  3119,  pp.  290–301, 2004
 > 
 > [19]  A. Trybulec. "Some Features of the Mizar Language". In Proceedings of ESPRIT Workshop, Torino 1993.
+
+# CHECKER
+
+The checker module appears to be remarkably similar to "merely" a tableaux prover. As John Harrison remarked in his [A Mizar Mode for HOL](http://www.cl.cam.ac.uk/~jrh13/papers/mizar_cm.pdf):
+
+> Indeed, the equality-free part of Mizar is not unlike  a  tableau  prover:  it  reduces  the  problem  to  disjunctive  normal  form  (like the splitting of a tableau into separate branches) and then successively instantiates universal formulas until a refutation can be reached by unification with the negation of another formula [36].
+> 
+> [36] A. Trybulec and H. A. Blair. "Computer aided reasoning". In R. Parikh, editor, _Logics of Programs_, volume 193 of Lecture Notes in Computer Science, pages 406–412, Brooklyn, 1985. Springer-Verlag.
+
+For situations involving equality, it is a bit more involved and complicated. Wiedijk summarizes the structure of the checker in greatest detail, as far as I have scoured the internet.
+
+- Freek Wiedijk's [Notes on CHECKER](http://www.cs.ru.nl/F.Wiedijk/mizar/by.pdf)
