@@ -8,15 +8,15 @@ The [Mizar Syntax](http://wiki.mizar.org/twiki/bin/view/Mizar/MizarSyntax) might
 
 The main parts of a Mizar article are:
 
-0. Definitions
+1. Definitions
    - `<Definitional-Items>`
    - `<Function>`
    - `<Predicate>`
    - `<Mode>`
    - `<Structure>`
    - `<Attribute-Definition>`
-1. `<Theorems>`
-2. `<Schemes>`
+2. `<Theorems>`
+3. `<Schemes>`
 
 ### Attributes
 
@@ -79,6 +79,12 @@ The [syntactic structure](http://wiki.mizar.org/twiki/pub/Mizar/MizarSyntax/synt
 <Mode-Definition> =
 	"mode" <Mode-Pattern> ( [ <Specification> ] [ "means" <Definiens> ] ";"
 <Correctness-Conditions> | "is" <Type-Expression> ";" ) { <Mode-Property> } .
+
+<Mode-Pattern> = <Mode-Symbol> [ "of" <Loci> ] .
+<Mode-Symbol> = <Symbol> | "set"
+
+<Loci> = <Locus> { "," <Locus> }
+<Locus> = <Variable-Identifier>
 ```
 
 An example of this might be:
@@ -111,7 +117,17 @@ The definiens translates as `m1_subset_1(X,Y) iff ( (not(empty(Y)) and in(X,Y)) 
 
 The existence condition translates to: `forall([Y], exists([X], m1_subset_1(X,Y)))`
 
+Another couple examples, from [`binop_1.miz`](http://www.mizar.org/version/current/mml/binop_1.miz):
 
+```
+definition
+  let A be set; :: loci-declaration
+  :: defines a unary operation on A
+  mode UnOp of A is Function of A,A;
+  :: defines a binary operation on A, note that [:A,A:] is the Cartesian product of A with A
+  mode BinOp of A is Function of [:A,A:],A;
+end;
+```
 
 ## 3.2. Predicate and Attribute Definitions
 
@@ -240,3 +256,25 @@ Lets analyze this definition.
 The definition creates one new pattern, and one new constructor. 
 
 **Remark.** Defining a "morphism" requires some involved work with cluster registrations, it's not as simple as defining a new function. See, e.g., how group morphisms are defined in [`group_6.miz`](http://www.mizar.org/version/current/mml/group_6.miz)
+
+## Structures
+
+From [`algstr_0.miz`](http://www.mizar.org/version/current/mml/algstr_0.miz), we have:
+
+```
+:: Multiplicative structures
+definition
+  struct (1-sorted) multMagma (# carrier -> set, multF -> BinOp of the carrier
+  #);
+end;
+
+:: multiplication is later defined as:
+:: 
+:: definition
+::   let M be multMagma;
+::   let x,y be Element of M;
+::   func x*y -> Element of M equals
+::   (the multF of M).(x,y);
+::   coherence;
+:: end;
+```
