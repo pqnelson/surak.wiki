@@ -4,6 +4,8 @@ These are my rough notes on first-order logic. They'll be polished up and publis
 
 Propositional logic dealt with, well, propositions. First-order logic allows us to work with single-variable predicates ("propositions without the subject"), or multi-variable relations (e.g., "`x` is father of `y`", multivariable generalizations of predicates). But there is more, we also bound variables by quantifiers.
 
+The basic game plan is to introduce the syntax and semantics of first-order logic. Then, just as we had normal forms for propositional logic, we will introduce the normal form most relevant for first-order logic: Prenex normal form. This allows us to consider several different approaches to proving the satisfiability of a given formula. Unlike propositional logic, semantics plays a more important role in first-order provers.
+
 # Syntax and Semantics
 ## Syntax
 
@@ -73,6 +75,8 @@ PrenexFormula = [Quantifier Variable] NNFFormula
 ```
 
 Skolemization eliminates existential quantifiers by replacing the (existentially quantified) variables with constants. This process does not produce a logically equivalent formula, but an equisatisfiable one.
+
+The basic algorithm is to replace `Forall \vec{x}, Exists y, P[\vec{x}, y]` (where `Forall \vec{x} = Forall x_1, Forall x_2, ..., Forall x_n`) with the expression `Exists f, Forall \vec{x} P[\vec{x}, f(\vec{x})]` (where `f(\vec{x}) = f(x_1, ..., x_n)`). The predicate `P[\vec{x}, y]` may include more quantifiers, but it is assumed to be in Prenex normal form.
 
 ## References
 - Chapter 5 of _Handbook of Automated Reasoning_, Volume 1 [eprint](https://www.mpi-inf.mpg.de/~weidenb/publications/handbook99small.ps.gz)
