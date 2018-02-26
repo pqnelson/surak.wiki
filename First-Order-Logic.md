@@ -66,6 +66,159 @@ prenex :: Formula -> Formula
 prenex = pull_quantifiers . nnf . simplify
 ```
 
+```haskell
+hasQuantifier :: formula -> Bool
+hasQuantifier fm = case fm of
+  T -> False
+  F -> False
+  (Atom _) -> False
+  (Exists _ _) -> True
+  (Forall _ _) -> True
+  (And p q) -> (hasQuantifier p) || (hasQuantifier q)
+  (Or p q) -> (hasQuantifier p) || (hasQuantifier q)
+  (Iff p q) -> (hasQuantifier p) || (hasQuantifier q)
+  (Implies p q) -> (hasQuantifier p) || (hasQuantifier q)
+
+isPrenex :: formula -> Bool
+isPrenex (Exists _ p) = isPrenex p
+isPrenex (Forall _ p) = isPrenex p
+isPrenex fm = not $ hasQuantifier fm
+
+--- get the "body" of a formula in Prenex Normal Form
+--- for formulas not in PNF, returns Nothing.
+matrix :: formula -> Maybe formula
+matrix fm = if isPrenex
+            then Just matrix' fm
+            else Nothing
+  where matrix' pfm = case pfm of
+          (Forall _ pfm') -> matrix' pfm'
+          (Exists _ pfm') -> matrix' pfm'
+          _ -> pfm
+```
+
+## Conversion to PNF
+
+The algorithm consists of three steps:
+
+1. Simplify away `T`, `F`, vacuous quantifications, etc.
+2. Eliminate Implication and equivalence, push down negations (i.e., transform the formula to negation normal form).
+3. Pull out quantifiers.
+
+So the conversion is basically `pnf = prenex . nnf . simplify`, a simple composition of three simple functions.
+
+**Step 1: Simplify.** The simplification algorithm consists of two steps:
+
+```haskell
+--- simplify' removes extraneous quantifiers, if here are any
+--- otherwise it simply uses the NNF simplify algorithm
+simplify' :: formula -> formula
+simplify' Forall x p = if x `elem` (fv p) then fm else p
+simplify' Exists x p = if x `elem` (fv p) then fm else p
+simplify' fm = NNF.simplifyProp fm
+
+simplify :: formula -> formula
+simplify (Not p) = simplify' $ Not $ simplify p
+simplify (And p q) = simplify' $ And (simplify p) (simplify q)
+simplify (Or p q) = simplify' $ Or (simplify p) (simplify q)
+simplify (Implies p q) = simplify' $ Implies (simplify p) (simplify q)
+simplify (Iff p q) = simplify' $ Iff (simplify p) (simplify q)
+simplify (Forall x p) = simplify' $ Forall x (simplify p)
+simplify (Exists x p) = simplify' $ Exists x (simplify p)
+simplify fm = fm
+```
+
+**Step 2: NNF.** Recall de Morgan's laws, when pushing down negation to the atoms:
+
+```haskell
+Not (p_1 && p_2 && ... && p_N) == (Not p_1) || (Not p_2) || ... || (Not p_n)
+Not (p_1 || p_2 || ... || p_N) == (Not p_1) && (Not p_2) && ... && (Not p_n)
+```
+
+We also have de Morgan's laws for quantifiers
+
+```haskell
+Not (Forall x p) == Exists x (Not p)
+Not (Exists x p) == Forall x (Not p)
+```
+
+Let `Prop.nnf` be the conversion of a formula to NNF as defined for propositional logic, then we have the following:
+
+```haskell
+nnf :: formula -> formula
+nnf fm = case fm of
+  -- the cases covered by Prop.nnf omitted
+  Forall x p -> Forall x $ nnf p
+  Exists x p -> Exists x $ nnf p
+  Not (Forall x p) -> Exists x (nnf $ Not p)
+  Not (Exists x p) -> Forall x (nnf $ Not p)
+  _ -> fm
+```
+
+**Step 3: Pull Quantifiers.** At this point, we've transformed our given formula into negation normal form...so the only connectives we have left are `And`, `Or`, and `Not`.
+
+We should really think of `Forall` as a "continuous version" of conjunction. Think about a discrete sequence of terms `t_1`, `t_2,` ..., indexed by natural numbers. Then `p[t_1] && p[t_2] && ...` is a "discrete analog" of the universal quantifier. When we take the "continuum limit" with a "space filling curve" parametrization of terms, we get precisely `Forall t p[t]`.
+
+Similarly, `Exists` is the "continuous version" of disjunction.
+
+This is not mere idle chat, either; we have actual distribution laws of the form `And (Forall x p) (Forall y q) == Forall x (And p q)`, and similarly `Or (Exists x p) (Exists y q) == Exists x (Or p q)`.
+
+```haskell
+prenex :: Formula -> Formula
+prenex (Forall x p) = Forall x (prenex p)
+prenex (Exists x p) = Exists x (prenex p)
+prenex (And p q) = pullquants $ And (prenex p) (prenex q)
+prenex (Or p q) = pullquants $ Or (prenex p) (prenex q) 
+prenex fm = fm
+
+pullquants :: Formula -> Formula
+pullquants fm = case fm of
+  And (Forall x p) (Forall y q) -> pullq (True,True) fm Forall And x y p q
+  Or (Exists x p) (Exists y q)  -> pullq (True,True) fm Exists Or x y p q
+  And (Forall x p) q            -> pullq (True,False) fm Forall And x x p q
+  And p (Forall y q)            -> pullq (False,True) fm Forall And y y p q
+  Or (Forall x p) q             -> pullq (True,False) fm Forall Or x x p q
+  Or p (Forall y q)             -> pullq (False,True) fm Forall Or y y p q
+  And (Exists x p) q            -> pullq (True,False) fm Exists And x x p q
+  And p (Exists y q)            -> pullq (False,True) fm Exists And y y p q
+  Or (Exists x p) q             -> pullq (True,False) fm Exists Or x x p q
+  Or p (Exists y q)             -> pullq (False,True) fm Exists Or y y p q
+  _ -> fm
+
+type Var = string
+variant :: Var -> [Var] -> Var
+-- IF the given var is in the list of variables/identifiers, 
+-- THEN try adding an apostrophe and checking if that's alright
+-- ELSE return the given var
+-- implementation not shown
+
+--- Produce the list of free variables in a given formula
+fv :: formula -> [Var]
+-- implementation not shown
+
+(⟾) :: Ord a => a -> b -> Map a b
+(⟾) = Map.singleton 
+
+subst :: Map Var term -> a -> a
+-- implementation not shown
+
+pullq :: (Bool, Bool) -> formula 
+      -> (Var -> formula -> formula) 
+      -> (formula -> formula -> formula) -> Var -> Var
+      -> formula -> formula -> formula
+pullq (l,r) fm quant op x y p q =
+  let z = variant x (fv fm) 
+      p' = if l then subst (x ⟾ Var z) p else p
+      q' = if r then subst (y ⟾ Var z) q else q in
+  quant z (pullquants(op p' q'))
+```
+
+**Ta-Duh:**
+
+```haskell
+pnf :: formula -> formula
+pnf = prenex . nnf . simplify
+```
+
 # Skolemization
 
 So, converting a generic first-order formula to Prenex normal form will give us something that looks like:
@@ -76,7 +229,17 @@ PrenexFormula = [Quantifier Variable] NNFFormula
 
 Skolemization eliminates existential quantifiers by replacing the (existentially quantified) variables with constants. This process does not produce a logically equivalent formula, but an equisatisfiable one.
 
-The basic algorithm is to replace `Forall \vec{x}, Exists y, P[\vec{x}, y]` (where `Forall \vec{x} = Forall x_1, Forall x_2, ..., Forall x_n`) with the expression `Exists f, Forall \vec{x} P[\vec{x}, f(\vec{x})]` (where `f(\vec{x}) = f(x_1, ..., x_n)`). The predicate `P[\vec{x}, y]` may include more quantifiers, but it is assumed to be in Prenex normal form.
+The basic idea is to replace 
+
+`Forall \vec{x}, Exists y, P[\vec{x}, y]` 
+
+(where `Forall \vec{x} = Forall x_1, Forall x_2, ..., Forall x_n`) with the expression 
+
+`Exists f, Forall \vec{x} P[\vec{x}, f(\vec{x})]` 
+
+(where `f(\vec{x}) = f(x_1, ..., x_n)`). The predicate `P[\vec{x}, y]` may include more quantifiers, but it is assumed to be in Prenex normal form.
+
+
 
 ## References
 - Chapter 5 of _Handbook of Automated Reasoning_, Volume 1 [eprint](https://www.mpi-inf.mpg.de/~weidenb/publications/handbook99small.ps.gz)
