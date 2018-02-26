@@ -247,3 +247,4 @@ The basic idea is to replace
 - http://www.ccs.neu.edu/home/rjw/csg120/programs/logic/skolem.handout
 - http://resources.mpi-inf.mpg.de/departments/rg1/teaching/autrea-ss10/script/lecture10.pdf
 - http://www.cs.toronto.edu/~sheila/384/w11/Lectures/csc384w11-KR-tutorial.pdf
+- [From Analytic Tableaux to Gentzen Systems](https://www.cs.cornell.edu/home/kreitz/Teaching/CS486/notes-09.pdf) (pdf) discusses explicitly the duality between the method of Analytic Tableaux and Sequent Calculus
