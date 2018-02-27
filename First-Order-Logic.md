@@ -12,14 +12,67 @@ The basic game plan is to introduce the syntax and semantics of first-order logi
 We have non-logical variables be **"terms"** which are either variables, or a function applied to any number of other "arguments" of terms:
 
 ```haskell
-data term = Var string       --- Var variable_name
-          | Fn string [term] --- Fn function_name arguments
+data Term = Var string       --- Var variable_name
+          | Fn string [Term] --- Fn function_name arguments
+
+instance Show Term where
+  show Var x = x
+  show Fn f args = f ++ "[" ++ concat (intersperse ", " (map show args)) ++ "]"
 ```
 
 We also have relations which take in some list of terms and returns some boolean, which we represent as
 
 ```haskell
-data fol = R string [term] --- R relation_name arguments
+data Fol = R string [Term] --- R relation_name arguments
+
+instance Show Fol where
+  show R pred args = if length args == 0 
+                     then show pred 
+                     else show pred ++ "(" ++ concat (intersperse ", " (map show args)) ++ ")"
+```
+
+So we revise our `Formula` datatype from:
+
+```haskell
+data Formula = F
+             | T
+             | Atom PropVar
+             -- snip
+```
+
+to
+
+```haskell
+data Formula = F
+             | T
+             | Atom Fol
+             -- snip
+```
+
+**Exercise.** Complete the following code implementation for the free variables of a term. We really have a typeclass `Fv` that provides the functionality to get the free variables for...something. We can get the free variables in a formula, in a term, and the basic definition is given an expression `x`, we inductively define it as:
+
+- `fv (Var z) = Set.singleton z`
+- `fv (Not fm) = fv fm`
+- `fv (Binop fm1 fm2) = union (fv fm1) (fv fm2)` where `Binop` could be `Implies`, `Iff`, ~And`, `Or`
+- `fv (Exists x fm) = Set.Delete x (fv fm)`
+- `fv (Forall x fm) = Set.Delete x (fm fm)`
+
+So we expect to have the typeclass
+
+```haskell
+type Var = string
+
+class Fv a where
+  fv :: a -> Data.Set Var
+
+instance Fv Term where
+  -- fill in blank
+
+instance Fv Formula where
+  -- fill in blank
+
+instance Fv a => Fv [a] where
+  fv = Set.unions . map fv
 ```
 
 ## Semantics
