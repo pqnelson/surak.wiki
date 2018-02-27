@@ -87,13 +87,11 @@ isPrenex fm = not $ hasQuantifier fm
 --- get the "body" of a formula in Prenex Normal Form
 --- for formulas not in PNF, returns Nothing.
 matrix :: formula -> Maybe formula
-matrix fm = if isPrenex
-            then Just matrix' fm
-            else Nothing
-  where matrix' pfm = case pfm of
-          (Forall _ pfm') -> matrix' pfm'
-          (Exists _ pfm') -> matrix' pfm'
-          _ -> pfm
+matrix (Forall _ fm) = matrix fm
+matrix (Exists _ fm) = matrix fm
+matrix fm = if hasQuantifier fm
+            then Nothing
+            else Just fm
 ```
 
 ## Conversion to PNF
@@ -247,4 +245,12 @@ The basic idea is to replace
 - http://www.ccs.neu.edu/home/rjw/csg120/programs/logic/skolem.handout
 - http://resources.mpi-inf.mpg.de/departments/rg1/teaching/autrea-ss10/script/lecture10.pdf
 - http://www.cs.toronto.edu/~sheila/384/w11/Lectures/csc384w11-KR-tutorial.pdf
+- Reihnhold Letz, 
+  "First-Order Calculi and Proof Procedures for Automated Deduction".
+  [Thesis](http://www2.tcs.ifi.lmu.de/~letz/diss.pdf)
+
+### Analytic Tableaux
 - [From Analytic Tableaux to Gentzen Systems](https://www.cs.cornell.edu/home/kreitz/Teaching/CS486/notes-09.pdf) (pdf) discusses explicitly the duality between the method of Analytic Tableaux and Sequent Calculus
+- Michael Peter Lettmann, Nicolas Peltier,
+  "A Tableaux Calculus for Reducing Proof Size".
+  [arXiv:1801.04163](https://arxiv.org/abs/1801.04163), apparently resolution methods produce more compact proofs than tableaux methods
