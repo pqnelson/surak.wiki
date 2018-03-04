@@ -302,6 +302,12 @@ The basic idea is to replace
   "First-Order Calculi and Proof Procedures for Automated Deduction".
   [Thesis](http://www2.tcs.ifi.lmu.de/~letz/diss.pdf)
 
+### Herbrand's Theorem
+
+- Claus-Peter Wirth,
+  "Herbrand's Fundamental Theorem - an encyclopedia article".
+  Eprint [arXiv:1503.01412](https://arxiv.org/abs/1503.01412)
+
 ### Analytic Tableaux
 - [From Analytic Tableaux to Gentzen Systems](https://www.cs.cornell.edu/home/kreitz/Teaching/CS486/notes-09.pdf) (pdf) discusses explicitly the duality between the method of Analytic Tableaux and Sequent Calculus
 - Michael Peter Lettmann, Nicolas Peltier,
