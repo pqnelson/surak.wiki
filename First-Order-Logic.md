@@ -53,7 +53,7 @@ data Formula = F
 
 - `fv (Var z) = Set.singleton z`
 - `fv (Not fm) = fv fm`
-- `fv (Binop fm1 fm2) = union (fv fm1) (fv fm2)` where `Binop` could be `Implies`, `Iff`, ~And`, `Or`
+- `fv (Binop fm1 fm2) = union (fv fm1) (fv fm2)` where `Binop` could be `Implies`, `Iff`, `And`, `Or`
 - `fv (Exists x fm) = Set.Delete x (fv fm)`
 - `fv (Forall x fm) = Set.Delete x (fm fm)`
 
