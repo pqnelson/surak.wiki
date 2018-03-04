@@ -31,7 +31,7 @@ instance Show Fol where
                      else show pred ++ "(" ++ concat (intersperse ", " (map show args)) ++ ")"
 ```
 
-So we revise our `Formula` datatype from:
+So we revise our `Formula` datatype, specifically `Atom` from being a `PropVar`:
 
 ```haskell
 data Formula = F
@@ -40,12 +40,12 @@ data Formula = F
              -- snip
 ```
 
-to
+to now being a `Fol`
 
 ```haskell
 data Formula = F
              | T
-             | Atom Fol
+             | Atom Fol -- diff
              -- snip
 ```
 
@@ -102,6 +102,21 @@ For us, since we have a `Term` as a single type, we will define a "valuation" sl
 
 (End of Definition)
 
+**Exercise.** It is useful to substitute terms for variables in a formula, a term, etc. So lets create a typeclass doing this
+
+```haskell
+class Subst a where
+  subst :: Data.Map Var Term -> a -> a
+  -- subst env x = ...
+
+instance Subst Term where
+  subst env (Var x) = -- fill in blank
+  subst env (Fn f args) = Fn f $ map (subst env) args
+
+instance Subst Formula where
+  -- fill in blank
+```
+
 # Prenex Normal Form
 
 The basic idea is to rewrite a first-order formula to schematically look like:
@@ -119,8 +134,10 @@ prenex :: Formula -> Formula
 prenex = pull_quantifiers . nnf . simplify
 ```
 
+But first, lets write a few helper functions down:
+
 ```haskell
-hasQuantifier :: formula -> Bool
+hasQuantifier :: Formula -> Bool
 hasQuantifier fm = case fm of
   T -> False
   F -> False
@@ -132,14 +149,14 @@ hasQuantifier fm = case fm of
   (Iff p q) -> (hasQuantifier p) || (hasQuantifier q)
   (Implies p q) -> (hasQuantifier p) || (hasQuantifier q)
 
-isPrenex :: formula -> Bool
+isPrenex :: Formula -> Bool
 isPrenex (Exists _ p) = isPrenex p
 isPrenex (Forall _ p) = isPrenex p
 isPrenex fm = not $ hasQuantifier fm
 
 --- get the "body" of a formula in Prenex Normal Form
 --- for formulas not in PNF, returns Nothing.
-matrix :: formula -> Maybe formula
+matrix :: Formula -> Maybe Formula
 matrix (Forall _ fm) = matrix fm
 matrix (Exists _ fm) = matrix fm
 matrix fm = if hasQuantifier fm
@@ -162,12 +179,12 @@ So the conversion is basically `pnf = prenex . nnf . simplify`, a simple composi
 ```haskell
 --- simplify' removes extraneous quantifiers, if here are any
 --- otherwise it simply uses the NNF simplify algorithm
-simplify' :: formula -> formula
+simplify' :: Formula -> Formula
 simplify' Forall x p = if x `elem` (fv p) then fm else p
 simplify' Exists x p = if x `elem` (fv p) then fm else p
 simplify' fm = NNF.simplifyProp fm
 
-simplify :: formula -> formula
+simplify :: Formula -> Formula
 simplify (Not p) = simplify' $ Not $ simplify p
 simplify (And p q) = simplify' $ And (simplify p) (simplify q)
 simplify (Or p q) = simplify' $ Or (simplify p) (simplify q)
@@ -195,7 +212,7 @@ Not (Exists x p) == Forall x (Not p)
 Let `Prop.nnf` be the conversion of a formula to NNF as defined for propositional logic, then we have the following:
 
 ```haskell
-nnf :: formula -> formula
+nnf :: Formula -> Formula
 nnf fm = case fm of
   -- the cases covered by Prop.nnf omitted
   Forall x p -> Forall x $ nnf p
@@ -236,26 +253,19 @@ pullquants fm = case fm of
   _ -> fm
 
 type Var = string
-variant :: Var -> [Var] -> Var
--- IF the given var is in the list of variables/identifiers, 
--- THEN try adding an apostrophe and checking if that's alright
--- ELSE return the given var
--- implementation not shown
-
---- Produce the list of free variables in a given formula
-fv :: formula -> [Var]
--- implementation not shown
+-- Foldable Var generalizes collections of Var, e.g., [Var], Data.Set Var, etc., are all acceptable (I hope)
+variant :: Var -> Foldable Var -> Var
+variant x env = if x `elem` env
+                then variant (x ++ "'") env
+                else x
 
 (⟾) :: Ord a => a -> b -> Map a b
 (⟾) = Map.singleton 
 
-subst :: Map Var term -> a -> a
--- implementation not shown
-
-pullq :: (Bool, Bool) -> formula 
-      -> (Var -> formula -> formula) 
-      -> (formula -> formula -> formula) -> Var -> Var
-      -> formula -> formula -> formula
+pullq :: (Bool, Bool) -> Formula 
+      -> (Var -> Formula -> Formula) 
+      -> (Formula -> Formula -> Formula) -> Var -> Var
+      -> Formula -> Formula -> Formula
 pullq (l,r) fm quant op x y p q =
   let z = variant x (fv fm) 
       p' = if l then subst (x ⟾ Var z) p else p
@@ -266,7 +276,7 @@ pullq (l,r) fm quant op x y p q =
 **Ta-Duh:**
 
 ```haskell
-pnf :: formula -> formula
+pnf :: Formula -> Formula
 pnf = prenex . nnf . simplify
 ```
 
@@ -293,17 +303,24 @@ The basic idea is to replace
 
 
 ## References
+
+- Reihnhold Letz, 
+  "First-Order Calculi and Proof Procedures for Automated Deduction".
+  [Thesis](http://www2.tcs.ifi.lmu.de/~letz/diss.pdf)
+
+### Skolemization
+
 - Chapter 5 of _Handbook of Automated Reasoning_, Volume 1 [eprint](https://www.mpi-inf.mpg.de/~weidenb/publications/handbook99small.ps.gz)
 - https://mathoverflow.net/questions/114083/why-skolemization
 - http://www.ccs.neu.edu/home/rjw/csg120/programs/logic/skolem.handout
 - http://resources.mpi-inf.mpg.de/departments/rg1/teaching/autrea-ss10/script/lecture10.pdf
 - http://www.cs.toronto.edu/~sheila/384/w11/Lectures/csc384w11-KR-tutorial.pdf
-- Reihnhold Letz, 
-  "First-Order Calculi and Proof Procedures for Automated Deduction".
-  [Thesis](http://www2.tcs.ifi.lmu.de/~letz/diss.pdf)
 
 ### Herbrand's Theorem
 
+- Andrés R. Raggio,
+  "A simple proof of Herbrand's theorem".
+  _Notre Dame J. Formal Logic_ **15** 3 (1974) 487-488, [eprint](https://projecteuclid.org/euclid.ndjfl/1093891413).
 - Claus-Peter Wirth,
   "Herbrand's Fundamental Theorem - an encyclopedia article".
   Eprint [arXiv:1503.01412](https://arxiv.org/abs/1503.01412)
